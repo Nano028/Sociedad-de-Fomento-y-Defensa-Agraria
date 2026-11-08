@@ -87,15 +87,34 @@ $text-dark: #1f2d3d;
     object-fit: contain;
     object-position: contain;
     opacity: 0;
+    pointer-events: none;
     transform: scale(1.04);
+    cursor: zoom-in;
     transition:
       opacity 0.7s ease,
       transform 1.2s ease;
 
     &.active {
       opacity: 1;
+      pointer-events: auto;
       transform: scale(1);
     }
+  }
+
+  .hero-slide.zoomed {
+    position: fixed;
+    z-index: 1050;
+    inset: 50% auto auto 50%;
+    width: min(92vw, 1100px);
+    height: min(90vh, 760px);
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+    cursor: zoom-out;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
   }
 
   .hero-nav {
@@ -463,6 +482,16 @@ $text-dark: #1f2d3d;
       text-align: center;
     }
   }
+}
+
+body.hero-zoom-active::before {
+  position: fixed;
+  z-index: 1040;
+  inset: 0;
+  background-color: rgba(8, 18, 30, 0.45);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  content: "";
 }
 
 /* ================= ACCESIBILIDAD ================= */

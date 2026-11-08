@@ -32,7 +32,18 @@ if (heroSlider) {
   let currentHeroSlide = 0;
   let heroInterval;
 
+  function updateHeroSlideAccessibility() {
+    heroSlides.forEach((slide, index) => {
+      slide.tabIndex = index === currentHeroSlide ? 0 : -1;
+      slide.setAttribute("role", "button");
+      slide.setAttribute("aria-label", `Ampliar imagen ${index + 1}`);
+      slide.setAttribute("aria-pressed", slide.classList.contains("zoomed") ? "true" : "false");
+    });
+  }
+
   function showHeroSlide(index) {
+    heroSlides[currentHeroSlide].classList.remove("zoomed");
+    document.body.classList.remove("hero-zoom-active");
     heroSlides[currentHeroSlide].classList.remove("active");
     heroDots[currentHeroSlide].classList.remove("active");
 
@@ -40,9 +51,13 @@ if (heroSlider) {
 
     heroSlides[currentHeroSlide].classList.add("active");
     heroDots[currentHeroSlide].classList.add("active");
+    updateHeroSlideAccessibility();
   }
 
   function startHeroSlider() {
+    clearInterval(heroInterval);
+    if (document.body.classList.contains("hero-zoom-active")) return;
+
     heroInterval = setInterval(() => {
       showHeroSlide(currentHeroSlide + 1);
     }, 4500);
@@ -70,11 +85,42 @@ if (heroSlider) {
     });
   });
 
+  function toggleHeroZoom(slide) {
+    if (!slide.classList.contains("active")) return;
+
+    const isZoomed = slide.classList.toggle("zoomed");
+    document.body.classList.toggle("hero-zoom-active", isZoomed);
+    slide.setAttribute("aria-pressed", isZoomed ? "true" : "false");
+
+    if (isZoomed) {
+      clearInterval(heroInterval);
+    } else {
+      startHeroSlider();
+    }
+  }
+
+  heroSlides.forEach((slide) => {
+    slide.addEventListener("click", () => toggleHeroZoom(slide));
+    slide.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleHeroZoom(slide);
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("hero-zoom-active")) {
+      toggleHeroZoom(heroSlides[currentHeroSlide]);
+    }
+  });
+
   heroSlider.addEventListener("mouseenter", () => {
     clearInterval(heroInterval);
   });
 
   heroSlider.addEventListener("mouseleave", startHeroSlider);
 
+  updateHeroSlideAccessibility();
   startHeroSlider();
 }
