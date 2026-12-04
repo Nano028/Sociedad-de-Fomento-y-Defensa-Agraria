@@ -23,6 +23,12 @@ body {
   }
 }
 
+@media (min-width: 992px) {
+  .contenedorBody {
+    padding-top: 17vh;
+  }
+}
+
 .subTitulo {
   text-align: center;
   padding: 25px;

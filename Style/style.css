@@ -20,6 +20,11 @@ body {
     padding-top: 17vh;
   }
 }
+@media (min-width: 992px) {
+  .contenedorBody {
+    padding-top: 17vh;
+  }
+}
 .subTitulo {
   text-align: center;
   padding: 25px;
@@ -205,10 +210,6 @@ body {
 }
 
 @media (min-width: 992px) {
-  /* ESPACIO PARA HEADER */
-  .contenedorBody {
-    padding-top: 120px;
-  }
   /* SACAR FONDO BLANCO NAVBAR */
   .cabecera .navbar {
     background-color: transparent !important;
@@ -337,6 +338,10 @@ body {
   margin: 40px 0 0;
   color: rgba(250, 250, 250, 0.5);
   font-size: 12px;
+}
+.footerCopyright a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .footerMapa {
