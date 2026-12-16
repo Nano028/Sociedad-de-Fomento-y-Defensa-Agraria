@@ -52,14 +52,14 @@
   const count=()=>lines().reduce((sum,p)=>sum+cart[p.id],0);
   function save(){try{localStorage.setItem(storageKey,JSON.stringify(cart));}catch{}}
   function renderPreview(){
-    const parts=["DEMO — Solicitud de pedido SFDA (no enviar al almacén)","",...lines().map(p=>`${cart[p.id]} × ${p.name} — ${p.unit}${showPrices?` — ${money(p.price*cart[p.id])}`:""}`)];
+    const parts=["DEMO — Solicitud de pedido SFDA","",...lines().map(p=>`${cart[p.id]} × ${p.name} — ${p.unit}${showPrices?` — ${money(p.price*cart[p.id])}`:""}`)];
     if(showPrices)parts.push("",`Total estimado: ${money(total())} UYU`);
     if($("customer-name").value.trim())parts.push("",`Nombre: ${$("customer-name").value.trim()}`);
     if($("order-note").value.trim())parts.push(`Observaciones: ${$("order-note").value.trim()}`);
     parts.push("","Productos y precios ilustrativos. Pedido de prueba, sin validez comercial.");
     const message=parts.join("\n");
     $("order-preview").textContent=message;
-    $("wa-link").href="https://wa.me/?text="+encodeURIComponent(message);
+    $("wa-link").href="https://wa.me/59891054794?text="+encodeURIComponent(message);
     $("mail-link").href="mailto:?subject="+encodeURIComponent("DEMO — Pedido Almacén Rural SFDA")+"&body="+encodeURIComponent(message);
   }
   function renderCart(){
