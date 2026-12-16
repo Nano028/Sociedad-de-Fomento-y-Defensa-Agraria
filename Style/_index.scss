@@ -140,6 +140,12 @@
   }
 }
 
+@media (max-width: 767px) {
+  .bodyIndex .seccionServicios .seccionCardsServicios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (min-width: 992px) {
   /* SACAR FONDO BLANCO NAVBAR */
   .cabecera .navbar {
