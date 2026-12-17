@@ -1,6 +1,6 @@
-$primary: #0a2540;
-$text-dark: #1f2d3d;
+@use "variables" as *;
 
+/* Reseña histórica */
 .history {
   padding: 70px 20px;
   background: linear-gradient(135deg, #eef3f9, #dbe7f5);
@@ -14,14 +14,14 @@ $text-dark: #1f2d3d;
     text-align: center;
     font-size: 2rem;
     margin-bottom: 40px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
   .content {
     font-size: 1rem;
     line-height: 1.7;
-    color: $text-dark;
+    color: $body-ink;
   }
 
   p {
@@ -60,14 +60,13 @@ $text-dark: #1f2d3d;
     margin: 10px 0 15px 20px;
   }
 
-  // Limpieza de floats al final
+  /* Asegura que el contenedor incluya las imágenes flotantes */
   .content::after {
     content: "";
     display: block;
     clear: both;
   }
 
-  // Responsive
   @media (max-width: 768px) {
     .image {
       float: none !important;
@@ -81,9 +80,7 @@ $text-dark: #1f2d3d;
   }
 }
 
-$primary: #0a2540;
-$text-dark: #1f2d3d;
-
+/* Presidentes */
 .presidents {
   padding: 70px 20px;
   background: linear-gradient(135deg, #f8fbff, #e6eef8);
@@ -97,7 +94,7 @@ $text-dark: #1f2d3d;
   .title {
     font-size: 2rem;
     margin-bottom: 45px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -144,13 +141,13 @@ $text-dark: #1f2d3d;
   .name {
     font-size: 0.95rem;
     font-weight: 600;
-    color: $primary;
+    color: $heading-ink;
     margin-bottom: 4px;
   }
 
-  .periodo {
+  .term {
     font-size: 0.8rem;
-    color: $text-dark;
+    color: $body-ink;
     opacity: 0.7;
   }
 
@@ -165,8 +162,7 @@ $text-dark: #1f2d3d;
   }
 }
 
-$primary: #0a2540;
-
+/* Galería histórica */
 .featured-images {
   padding: 70px 20px;
   background: linear-gradient(135deg, #eef3f9, #dbe7f5);
@@ -180,7 +176,7 @@ $primary: #0a2540;
   .title {
     font-size: 2rem;
     margin-bottom: 40px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -250,6 +246,8 @@ $primary: #0a2540;
     .dot {
       width: 10px;
       height: 10px;
+      padding: 0;
+      border: 0;
       background: rgba(255, 255, 255, 0.5);
       border-radius: 50%;
       cursor: pointer;
