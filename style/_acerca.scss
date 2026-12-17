@@ -1,7 +1,6 @@
-$primary: #0a2540;
-$accent: #3a86ff;
-$text-dark: #1f2d3d;
+@use "variables" as *;
 
+/* Órganos e integrantes */
 .organs {
   padding: 70px 20px;
   background: linear-gradient(135deg, #f8fbff, #e6eef8);
@@ -15,7 +14,7 @@ $text-dark: #1f2d3d;
     text-align: center;
     font-size: 2rem;
     margin-bottom: 40px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -38,7 +37,7 @@ $text-dark: #1f2d3d;
     padding: 18px 20px;
     font-size: 1rem;
     font-weight: 600;
-    color: $primary;
+    color: $heading-ink;
     background: transparent;
     border: none;
     text-align: left;
@@ -71,7 +70,7 @@ $text-dark: #1f2d3d;
       li {
         padding: 6px 0;
         font-size: 0.95rem;
-        color: $text-dark;
+        color: $body-ink;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 
         &:last-child {
@@ -81,14 +80,15 @@ $text-dark: #1f2d3d;
     }
   }
 
-  // Estado activo
+  /* Panel desplegado */
   .accordion-item.active {
     .accordion-content {
-      max-height: 1000px; // suficiente para varios integrantes
+      /* El límite permite desplegar listas extensas. */
+      max-height: 1000px;
     }
 
     .accordion-header .icon {
-      transform: rotate(45deg); // convierte + en X visualmente
+      transform: rotate(45deg);
     }
   }
 
@@ -99,9 +99,7 @@ $text-dark: #1f2d3d;
   }
 }
 
-$primary: #0a2540;
-$text-dark: #1f2d3d;
-
+/* Perfil institucional */
 .about-org {
   padding: 70px 20px;
   background: linear-gradient(135deg, #eef3f9, #dbe7f5);
@@ -115,7 +113,7 @@ $text-dark: #1f2d3d;
     text-align: center;
     font-size: 2rem;
     margin-bottom: 35px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -129,7 +127,7 @@ $text-dark: #1f2d3d;
   .text {
     font-size: 1rem;
     line-height: 1.6;
-    color: $text-dark;
+    color: $body-ink;
     text-align: justify;
     background: rgba(255, 255, 255, 0.65);
     padding: 20px;
@@ -169,10 +167,7 @@ $text-dark: #1f2d3d;
   }
 }
 
-$primary: #0a2540;
-$accent: #3a86ff;
-$text-dark: #1f2d3d;
-
+/* Memorias anuales */
 .annual-reports {
   padding: 70px 20px;
   background: linear-gradient(135deg, #f8fbff, #e6eef8);
@@ -186,7 +181,7 @@ $text-dark: #1f2d3d;
   .title {
     font-size: 2rem;
     margin-bottom: 40px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -212,7 +207,7 @@ $text-dark: #1f2d3d;
 
   .year {
     font-size: 1.2rem;
-    color: $primary;
+    color: $heading-ink;
     margin-bottom: 20px;
     font-weight: 600;
   }

@@ -1,108 +1,409 @@
-(() => {
+(function initializeDemo() {
   "use strict";
-  const products = [
-    {id:"SEM-001", name:"Semillas de lechuga", category:"Semillas", description:"Semillas hortícolas para almácigos y huertas.", unit:"Sobre de 5 g", price:120, x:0, y:0},
-    {id:"FER-001", name:"Fertilizante granulado", category:"Fertilizantes", description:"Nutrición para cultivos y preparación de suelos.", unit:"Bolsa de 25 kg", price:1490, x:50, y:0},
-    {id:"HER-001", name:"Tijera de poda", category:"Herramientas", description:"Tijera manual para mantenimiento y poda de plantas.", unit:"Unidad", price:890, x:100, y:0},
-    {id:"RIE-001", name:"Cinta de riego por goteo", category:"Riego", description:"Para sistemas de riego localizado en huertas y cultivos.", unit:"Rollo de 100 m", price:1250, x:0, y:100},
-    {id:"SEM-002", name:"Bandeja de almácigo", category:"Semillas", description:"Bandeja reutilizable para la germinación de plantines.", unit:"Bandeja de 72 celdas", price:260, x:50, y:100},
-    {id:"EQU-001", name:"Botas de goma", category:"Indumentaria", description:"Calzado impermeable para el trabajo rural.", unit:"Par", price:1180, x:100, y:100}
+
+  // El catálogo de demostración no representa el inventario real de SFDA.
+  const PRODUCTS = [
+    {
+      id: "SEM-001",
+      name: "Semillas de lechuga",
+      category: "Semillas",
+      description: "Semillas hortícolas para almácigos y huertas.",
+      unit: "Sobre de 5 g",
+      price: 120,
+      imagePositionX: 0,
+      imagePositionY: 0,
+    },
+    {
+      id: "FER-001",
+      name: "Fertilizante granulado",
+      category: "Fertilizantes",
+      description: "Nutrición para cultivos y preparación de suelos.",
+      unit: "Bolsa de 25 kg",
+      price: 1490,
+      imagePositionX: 50,
+      imagePositionY: 0,
+    },
+    {
+      id: "HER-001",
+      name: "Tijera de poda",
+      category: "Herramientas",
+      description: "Tijera manual para mantenimiento y poda de plantas.",
+      unit: "Unidad",
+      price: 890,
+      imagePositionX: 100,
+      imagePositionY: 0,
+    },
+    {
+      id: "RIE-001",
+      name: "Cinta de riego por goteo",
+      category: "Riego",
+      description: "Para sistemas de riego localizado en huertas y cultivos.",
+      unit: "Rollo de 100 m",
+      price: 1250,
+      imagePositionX: 0,
+      imagePositionY: 100,
+    },
+    {
+      id: "SEM-002",
+      name: "Bandeja de almácigo",
+      category: "Semillas",
+      description: "Bandeja reutilizable para la germinación de plantines.",
+      unit: "Bandeja de 72 celdas",
+      price: 260,
+      imagePositionX: 50,
+      imagePositionY: 100,
+    },
+    {
+      id: "EQU-001",
+      name: "Botas de goma",
+      category: "Indumentaria",
+      description: "Calzado impermeable para el trabajo rural.",
+      unit: "Par",
+      price: 1180,
+      imagePositionX: 100,
+      imagePositionY: 100,
+    },
   ];
-  const $ = id => document.getElementById(id);
-  const store = document.body.dataset.mode === "store";
-  const money = value => new Intl.NumberFormat("es-UY",{style:"currency",currency:"UYU",maximumFractionDigits:0}).format(value);
-  const normalized = value => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const storageKey = "sfda-demo-cart-v1";
-  let category = "Todas", query = "", showPrices = true, cart = {};
+
+  const ALL_CATEGORIES = "Todas";
+  const CART_STORAGE_KEY = "sfda-demo-cart-v1";
+  const MAX_QUANTITY = 99;
+  const TOAST_DURATION_MS = 2400;
+  const SFDA_WHATSAPP_NUMBER = "59891054794";
+
+  const getElement = (id) => document.getElementById(id);
+  const isStore = document.body.dataset.mode === "store";
+  const currencyFormatter = new Intl.NumberFormat("es-UY", {
+    style: "currency",
+    currency: "UYU",
+    maximumFractionDigits: 0,
+  });
+  const categories = [ALL_CATEGORIES, ...new Set(PRODUCTS.map((product) => product.category))];
+
+  let selectedCategory = ALL_CATEGORIES;
+  let searchTerm = "";
+  let showPrices = true;
   let toastTimer;
-  if(store){
-    try{
-      const saved = JSON.parse(localStorage.getItem(storageKey)||"{}");
-      if(saved && typeof saved === "object"){
-        products.forEach(p => {const n=saved[p.id]; if(Number.isInteger(n)&&n>0&&n<=99) cart[p.id]=n;});
+  const cart = isStore ? restoreCart() : {};
+
+  function formatPrice(value) {
+    return currencyFormatter.format(value);
+  }
+
+  function normalizeText(value) {
+    return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // La búsqueda es compartida por el catálogo y la tienda.
+  function getFilteredProducts() {
+    const normalizedSearch = normalizeText(searchTerm.trim());
+
+    return PRODUCTS.filter((product) => {
+      const matchesCategory = selectedCategory === ALL_CATEGORIES || product.category === selectedCategory;
+      const searchableText = [
+        product.name,
+        product.category,
+        product.description,
+        product.unit,
+        product.id,
+      ].join(" ");
+
+      return matchesCategory && normalizeText(searchableText).includes(normalizedSearch);
+    });
+  }
+
+  function renderCategories() {
+    getElement("categories").innerHTML = categories
+      .map(
+        (category) => `
+          <button type="button" class="category" data-category="${category}" aria-pressed="${category === selectedCategory}">
+            ${category}
+          </button>
+        `,
+      )
+      .join("");
+  }
+
+  function renderProductCard(product) {
+    const price = showPrices ? `<div class="price">${formatPrice(product.price)}</div>` : "";
+    const storeActions = isStore
+      ? `
+        ${price}
+        <button
+          type="button"
+          class="button primary add-button"
+          data-add="${product.id}"
+          aria-label="Agregar ${product.name} al pedido"
+        >+ Agregar al pedido</button>
+      `
+      : "";
+
+    return `
+      <article class="product-card">
+        <div
+          class="product-image"
+          role="img"
+          aria-label="Imagen ilustrativa de ${product.name}"
+          style="--sprite-x: ${product.imagePositionX}%; --sprite-y: ${product.imagePositionY}%"
+        ></div>
+        <div class="product-body">
+          <span class="product-category">${product.category}</span>
+          <h3>${product.name}</h3>
+          <p>${product.description}</p>
+          <div class="presentation"><strong>Presentación:</strong> ${product.unit}</div>
+          ${storeActions}
+        </div>
+      </article>
+    `;
+  }
+
+  function renderProducts() {
+    const filteredProducts = getFilteredProducts();
+
+    getElement("result-count").textContent = `${filteredProducts.length} de ${PRODUCTS.length} productos`;
+    getElement("clear-filters").hidden = selectedCategory === ALL_CATEGORIES && !searchTerm;
+    getElement("products").innerHTML = filteredProducts.length
+      ? filteredProducts.map(renderProductCard).join("")
+      : '<div class="empty">No hay productos que coincidan con tu búsqueda.</div>';
+  }
+
+  getElement("categories").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+
+    selectedCategory = button.dataset.category;
+    renderCategories();
+    renderProducts();
+
+    [...getElement("categories").children]
+      .find((categoryButton) => categoryButton.dataset.category === selectedCategory)
+      ?.focus();
+  });
+
+  getElement("search").addEventListener("input", (event) => {
+    searchTerm = event.target.value;
+    renderProducts();
+  });
+
+  getElement("clear-filters").addEventListener("click", () => {
+    searchTerm = "";
+    selectedCategory = ALL_CATEGORIES;
+    getElement("search").value = "";
+
+    renderCategories();
+    renderProducts();
+    getElement("search").focus();
+  });
+
+  renderCategories();
+  renderProducts();
+
+  if (!isStore) return;
+
+  // El pedido se conserva localmente entre visitas, sin enviar datos por sí solo.
+  function restoreCart() {
+    const restoredCart = {};
+
+    try {
+      const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "{}");
+
+      if (savedCart && typeof savedCart === "object") {
+        PRODUCTS.forEach((product) => {
+          const quantity = savedCart[product.id];
+
+          if (Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_QUANTITY) {
+            restoredCart[product.id] = quantity;
+          }
+        });
       }
-    }catch{}
+    } catch {
+      // Si el navegador impide el almacenamiento, se comienza con un pedido vacío.
+    }
+
+    return restoredCart;
   }
-  const cats=["Todas",...new Set(products.map(p=>p.category))];
-  function renderCategories(){
-    $("categories").innerHTML=cats.map(c => `<button type="button" class="category" data-category="${c}" aria-pressed="${c===category}">${c}</button>`).join("");
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // El pedido sigue disponible durante la sesión aunque no pueda guardarse.
+    }
   }
-  function renderProducts(){
-    const filtered=products.filter(p=>(category==="Todas"||p.category===category)&&normalized([p.name,p.category,p.description,p.unit,p.id].join(" ")).includes(normalized(query.trim())));
-    $("result-count").textContent=`${filtered.length} de ${products.length} productos`;
-    $("clear-filters").hidden=category==="Todas"&&!query;
-    $("products").innerHTML=filtered.length?filtered.map(p=>`<article class="product-card">
-      <div class="product-image" role="img" aria-label="Imagen ilustrativa de ${p.name}" style="--x:${p.x}%;--y:${p.y}%"></div>
-      <div class="product-body"><span class="product-category">${p.category}</span><h3>${p.name}</h3><p>${p.description}</p><div class="presentation"><strong>Presentación:</strong> ${p.unit}</div>
-      ${store?`${showPrices?`<div class="price">${money(p.price)}</div>`:""}<button type="button" class="button primary add-button" data-add="${p.id}" aria-label="Agregar ${p.name} al pedido">+ Agregar al pedido</button>`:""}</div>
-      </article>`).join(""):`<div class="empty">No hay productos que coincidan con tu búsqueda.</div>`;
+
+  function getCartProducts() {
+    return PRODUCTS.filter((product) => cart[product.id] > 0);
   }
-  $("categories").addEventListener("click",e=>{
-    const button=e.target.closest("[data-category]");if(!button)return;
-    category=button.dataset.category;
-    renderCategories();renderProducts();
-    [...$("categories").children].find(b=>b.dataset.category===category)?.focus();
+
+  function getCartTotal() {
+    return getCartProducts().reduce((total, product) => total + product.price * cart[product.id], 0);
+  }
+
+  function getCartCount() {
+    return getCartProducts().reduce((count, product) => count + cart[product.id], 0);
+  }
+
+  function renderOrderPreview() {
+    const orderLines = getCartProducts().map((product) => {
+      const quantity = cart[product.id];
+      const subtotal = showPrices ? ` — ${formatPrice(product.price * quantity)}` : "";
+
+      return `${quantity} × ${product.name} — ${product.unit}${subtotal}`;
+    });
+
+    const messageParts = ["DEMO — Solicitud de pedido SFDA", "", ...orderLines];
+
+    if (showPrices) {
+      messageParts.push("", `Total estimado: ${formatPrice(getCartTotal())} UYU`);
+    }
+
+    const customerName = getElement("customer-name").value.trim();
+    const orderNote = getElement("order-note").value.trim();
+
+    if (customerName) messageParts.push("", `Nombre: ${customerName}`);
+    if (orderNote) messageParts.push(`Observaciones: ${orderNote}`);
+
+    messageParts.push("", "Productos y precios ilustrativos. Pedido de prueba, sin validez comercial.");
+
+    const message = messageParts.join("\n");
+    const encodedMessage = encodeURIComponent(message);
+    const emailSubject = encodeURIComponent("DEMO — Pedido Almacén Rural SFDA");
+
+    getElement("order-preview").textContent = message;
+    getElement("wa-link").href = `https://wa.me/${SFDA_WHATSAPP_NUMBER}?text=${encodedMessage}`;
+    getElement("mail-link").href = `mailto:?subject=${emailSubject}&body=${encodedMessage}`;
+  }
+
+  function renderCartLine(product) {
+    const quantity = cart[product.id];
+    const subtotal = showPrices
+      ? `<span class="line-price">${formatPrice(product.price * quantity)}</span>`
+      : "";
+
+    return `
+      <div class="cart-line">
+        <div>
+          <h3>${product.name}</h3>
+          <p>${product.unit}</p>
+        </div>
+        <div class="quantity">
+          <button type="button" data-change="-1" data-id="${product.id}" aria-label="Restar una unidad de ${product.name}">−</button>
+          <span>${quantity}</span>
+          <button type="button" data-change="1" data-id="${product.id}" aria-label="Sumar una unidad de ${product.name}" ${quantity >= MAX_QUANTITY ? "disabled" : ""}>+</button>
+        </div>
+        <button type="button" class="text-button remove-button" data-change="remove" data-id="${product.id}">Quitar</button>
+        ${subtotal}
+      </div>
+    `;
+  }
+
+  function renderCart() {
+    const itemCount = getCartCount();
+    const cartProducts = getCartProducts();
+    const quantityLabel = itemCount === 1 ? "unidad" : "unidades";
+
+    getElement("cart-count").textContent = itemCount;
+    getElement("cart-lines").innerHTML = itemCount
+      ? cartProducts.map(renderCartLine).join("")
+      : '<p class="empty">Tu pedido está vacío. Agregá productos para comenzar.</p>';
+    getElement("cart-total").innerHTML = itemCount
+      ? `<span>${itemCount} ${quantityLabel}</span>${showPrices ? `<strong>${formatPrice(getCartTotal())}</strong>` : ""}`
+      : "";
+    getElement("checkout").hidden = !itemCount;
+    getElement("copy-status").textContent = "";
+
+    if (itemCount) renderOrderPreview();
+  }
+
+  function updateQuantity(productId, change) {
+    const currentQuantity = cart[productId] || 0;
+    const nextQuantity = change === "remove"
+      ? 0
+      : Math.min(MAX_QUANTITY, Math.max(0, currentQuantity + change));
+
+    if (nextQuantity) {
+      cart[productId] = nextQuantity;
+    } else {
+      delete cart[productId];
+    }
+
+    saveCart();
+    renderCart();
+  }
+
+  function showToast(message) {
+    const toast = getElement("toast");
+    toast.textContent = message;
+    toast.hidden = false;
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, TOAST_DURATION_MS);
+  }
+
+  // Los eventos delegados permiten reconstruir las tarjetas sin perder sus controles.
+  getElement("products").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add]");
+    if (!button) return;
+
+    const product = PRODUCTS.find((item) => item.id === button.dataset.add);
+    if (!product) return;
+
+    const isFull = (cart[product.id] || 0) >= MAX_QUANTITY;
+
+    updateQuantity(product.id, 1);
+    showToast(
+      isFull
+        ? `Máximo de ${MAX_QUANTITY} unidades por producto.`
+        : `${product.name} agregado al pedido`,
+    );
   });
-  $("search").addEventListener("input",e=>{query=e.target.value;renderProducts();});
-  $("clear-filters").addEventListener("click",()=>{query="";category="Todas";$("search").value="";renderCategories();renderProducts();$("search").focus();});
-  renderCategories();renderProducts();
-  if(!store)return;
-  const lines=()=>products.filter(p=>cart[p.id]>0);
-  const total=()=>lines().reduce((sum,p)=>sum+p.price*cart[p.id],0);
-  const count=()=>lines().reduce((sum,p)=>sum+cart[p.id],0);
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify(cart));}catch{}}
-  function renderPreview(){
-    const parts=["DEMO — Solicitud de pedido SFDA","",...lines().map(p=>`${cart[p.id]} × ${p.name} — ${p.unit}${showPrices?` — ${money(p.price*cart[p.id])}`:""}`)];
-    if(showPrices)parts.push("",`Total estimado: ${money(total())} UYU`);
-    if($("customer-name").value.trim())parts.push("",`Nombre: ${$("customer-name").value.trim()}`);
-    if($("order-note").value.trim())parts.push(`Observaciones: ${$("order-note").value.trim()}`);
-    parts.push("","Productos y precios ilustrativos. Pedido de prueba, sin validez comercial.");
-    const message=parts.join("\n");
-    $("order-preview").textContent=message;
-    $("wa-link").href="https://wa.me/59891054794?text="+encodeURIComponent(message);
-    $("mail-link").href="mailto:?subject="+encodeURIComponent("DEMO — Pedido Almacén Rural SFDA")+"&body="+encodeURIComponent(message);
-  }
-  function renderCart(){
-    const n=count();$("cart-count").textContent=n;
-    $("cart-lines").innerHTML=n?lines().map(p=>`<div class="cart-line">
-      <div><h3>${p.name}</h3><p>${p.unit}</p></div>
-      <div class="quantity"><button type="button" data-change="-1" data-id="${p.id}" aria-label="Restar una unidad de ${p.name}">−</button><span>${cart[p.id]}</span><button type="button" data-change="1" data-id="${p.id}" aria-label="Sumar una unidad de ${p.name}" ${cart[p.id]>=99?"disabled":""}>+</button></div>
-      <button type="button" class="text-button remove-button" data-change="remove" data-id="${p.id}">Quitar</button>${showPrices?`<span class="line-price">${money(p.price*cart[p.id])}</span>`:""}
-    </div>`).join(""):"<p class='empty'>Tu pedido está vacío. Agregá productos para comenzar.</p>";
-    $("cart-total").innerHTML=n?`<span>${n} ${n===1?"unidad":"unidades"}</span>${showPrices?`<strong>${money(total())}</strong>`:""}`:"";
-    $("checkout").hidden=!n;
-    $("copy-status").textContent="";
-    if(n)renderPreview();
-  }
-  function change(id,step){
-    const current=cart[id]||0, next=step==="remove"?0:Math.min(99,Math.max(0,current+step));
-    if(next)cart[id]=next;else delete cart[id];
-    save();renderCart();
-  }
-  $("products").addEventListener("click",e=>{
-    const b=e.target.closest("[data-add]");if(!b)return;
-    const p=products.find(p=>p.id===b.dataset.add);
-    const full=(cart[p.id]||0)>=99;
-    change(p.id,1);
-    $("toast").textContent=full?"Máximo de 99 unidades por producto.":`${p.name} agregado al pedido`;
-    $("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2400);
+
+  getElement("cart-lines").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-change]");
+    if (!button) return;
+
+    const { id: productId, change } = button.dataset;
+    updateQuantity(productId, change === "remove" ? change : Number(change));
+
+    const nextButton = [...getElement("cart-lines").querySelectorAll("[data-change]")].find(
+      (control) => control.dataset.id === productId && control.dataset.change === change && !control.disabled,
+    );
+
+    (nextButton || getElement("close-cart")).focus();
   });
-  $("cart-lines").addEventListener("click",e=>{
-    const b=e.target.closest("[data-change]");if(!b)return;
-    const {id,change:step}=b.dataset;
-    change(id,step==="remove"?step:Number(step));
-    const next=[...$("cart-lines").querySelectorAll("[data-change]")].find(x=>x.dataset.id===id&&x.dataset.change===step&&!x.disabled);
-    (next||$("close-cart")).focus();
+
+  const cartDialog = getElement("cart-dialog");
+
+  getElement("open-cart").addEventListener("click", () => {
+    cartDialog.showModal();
+    renderCart();
   });
-  $("open-cart").addEventListener("click",()=>{$("cart-dialog").showModal();renderCart();});
-  $("close-cart").addEventListener("click",()=>$("cart-dialog").close());
-  $("cart-dialog").addEventListener("click",e=>{if(e.target===$("cart-dialog"))$("cart-dialog").close();});
-  $("show-prices").addEventListener("change",e=>{showPrices=e.target.checked;renderProducts();renderCart();});
-  $("customer-name").addEventListener("input",renderPreview);
-  $("order-note").addEventListener("input",renderPreview);
-  $("copy-order").addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText($("order-preview").textContent);$("copy-status").textContent="Pedido copiado.";}
-    catch{ $("copy-status").textContent="Seleccioná y copiá el resumen de arriba."; }
+
+  getElement("close-cart").addEventListener("click", () => cartDialog.close());
+
+  cartDialog.addEventListener("click", (event) => {
+    if (event.target === cartDialog) cartDialog.close();
   });
+
+  getElement("show-prices").addEventListener("change", (event) => {
+    showPrices = event.target.checked;
+    renderProducts();
+    renderCart();
+  });
+
+  getElement("customer-name").addEventListener("input", renderOrderPreview);
+  getElement("order-note").addEventListener("input", renderOrderPreview);
+
+  getElement("copy-order").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(getElement("order-preview").textContent);
+      getElement("copy-status").textContent = "Pedido copiado.";
+    } catch {
+      getElement("copy-status").textContent = "Seleccioná y copiá el resumen de arriba.";
+    }
+  });
+
   renderCart();
 })();

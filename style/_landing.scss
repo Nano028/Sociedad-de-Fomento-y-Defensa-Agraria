@@ -1,6 +1,4 @@
-/* =====================================================
-    LANDING
-===================================================== */
+/* Portada */
 
 .hero {
   height: 100vh;
@@ -13,12 +11,12 @@
 }
 
 #hero-landing {
-  animation: heroSlider 25s infinite;
+  animation: hero-slider 25s infinite;
   background-size: cover;
   background-position: center;
 }
 
-@keyframes heroSlider {
+@keyframes hero-slider {
   0% {
     background-image: url("../Multimedia/Landing/landing1.jpeg");
   }

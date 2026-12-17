@@ -1,0 +1,40 @@
+@use "variables" as *;
+
+/* Estilos base y dimensiones compartidas */
+:root {
+  --sfda-header-height: 86px;
+  --sfda-nav-ink: #244c39;
+  --sfda-nav-accent: #216344;
+  --sfda-nav-light: #edf4ef;
+}
+
+html {
+  scroll-padding-top: calc(var(--sfda-header-height) + 16px);
+}
+
+.page-container {
+  padding-top: var(--sfda-header-height);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: $page-background;
+  padding-top: 0;
+}
+
+.section-title {
+  text-align: center;
+  padding: 25px;
+  text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+  :root {
+    --sfda-header-height: 72px;
+  }
+}

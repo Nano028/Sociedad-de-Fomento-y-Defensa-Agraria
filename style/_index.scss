@@ -1,75 +1,77 @@
 @use "variables" as *;
 
-.bodyIndex {
+/* Inicio */
+.site-page {
   max-width: 1200px;
   margin: 0 auto;
-  .imagenPortada {
-    .imagenCarousel {
+
+  .cover-carousel {
+    .carousel-image {
       height: 400px;
       object-fit: cover;
     }
   }
 
-  .seccionBannerAnos {
+  .anniversary-banner {
     background-color: rgba(126, 168, 152, 0.5);
     text-align: center;
 
-    .textoBannerAnos {
+    .anniversary-text {
       font-size: 24px;
     }
   }
 
-  .subTitulo {
+  .section-title {
     text-decoration: none;
     align-items: center;
   }
 
-  .primeraFilaSeccion {
-    .noticiaCard {
+  .home-intro-row {
+    .news-summary-card {
       margin: 10px 0;
 
-      .noticiaColumnaImagen {
+      .news-summary-image {
         height: 150px;
         object-fit: cover;
         padding: 5px;
       }
 
-      .tituloNoticia {
+      .news-summary-title {
         font-size: 20px;
       }
 
-      .noticiaLinkTexto {
+      .news-summary-text {
         font-size: 16px;
         margin-top: 10px;
       }
     }
   }
 
-  .seccionCometido {
-    background-color: $color-principal;
+  .mission-section {
+    background-color: $brand-green;
     padding-top: 20px;
     border-radius: 15px;
 
-    .presentacion {
+    .mission-content {
       text-align: center;
 
-      .parrafoCometido {
+      .mission-paragraph {
         font-size: 16px;
         text-align: justify;
         padding: 15px;
       }
 
-      .presentacionFoto {
+      .mission-image {
         width: 90%;
       }
     }
   }
 
-  .contenidoSeccionMujeresFoto {
+  .women-photo {
     border-radius: 20px;
   }
 
-  .contenidoSeccionMujeresLogo {
+  .women-logo {
     max-width: 100%;
     height: auto;
     object-fit: contain;
@@ -77,53 +79,45 @@
     margin: auto 0;
   }
 
-  .seccionServicios {
+  .services-section {
     margin-bottom: 30px;
 
-    .seccionCardsServicios {
+    .service-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
 
-      > [class*="col-"] {
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        flex: unset !important;
-        max-width: 100% !important;
-      }
-
-      .cardServicios {
+      .service-card {
         text-align: center;
-        background-color: $color-principal;
+        background-color: $brand-green;
         border-radius: 15px;
         padding: 10px;
         margin: 0;
 
-        .cardServicioLogo {
+        .service-icon {
           height: 100px;
         }
 
-        .cardServicioInformacion {
-          background-color: $color-secundario;
+        .service-details {
+          background-color: $brand-green-overlay;
           border-radius: 20px;
           padding: 5px;
-          color: $color-blanco;
+          color: $brand-foreground;
           font-size: 15px;
         }
 
-        .tituloCardServicios {
-          color: $color-blanco;
+        .service-title {
+          color: $brand-foreground;
           font-size: 20px;
           margin-top: 10px;
         }
 
-        .nombreProfesional {
+        .professional-name {
           font-size: 18px;
           font-weight: 600;
         }
 
-        .informacionProfesional {
+        .professional-detail {
           font-size: 16px;
         }
       }
@@ -131,31 +125,25 @@
   }
 }
 
-.seccionTienda {
+.social-store-section {
   text-align: center;
-  .recuadroTienda {
-    .tiendaLogo {
+
+  .social-store-card {
+    .social-store-logo {
       width: 50%;
     }
   }
 }
 
 @media (max-width: 767px) {
-  .bodyIndex .seccionServicios .seccionCardsServicios {
+  .site-page .services-section .service-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (min-width: 992px) {
-  /* SACAR FONDO BLANCO NAVBAR */
-  .cabecera .navbar {
-    background-color: transparent !important;
-  }
-
-  /* 4 CARDS EN FILA */
-  .seccionServicios .seccionCardsServicios {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
+  .site-page .services-section .service-grid {
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
   }
 }

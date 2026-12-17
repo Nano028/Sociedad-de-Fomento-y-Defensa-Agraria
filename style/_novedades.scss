@@ -1,8 +1,6 @@
-$primary: #0a2540;
-$accent: #3a86ff;
-$bg: #f4f7fb;
-$text: #ffffff;
+@use "variables" as *;
 
+/* Enlaces gubernamentales */
 .gov-links {
   padding: 60px 20px;
   background: linear-gradient(135deg, #eef3f9, #dbe7f5);
@@ -16,7 +14,7 @@ $text: #ffffff;
   .title {
     font-size: 2rem;
     margin-bottom: 40px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
     letter-spacing: 0.5px;
   }
@@ -31,7 +29,7 @@ $text: #ffffff;
     position: relative;
     padding: 25px;
     border-radius: 16px;
-    color: $text;
+    color: $white;
     font-weight: 500;
     text-decoration: none;
     overflow: hidden;
@@ -60,7 +58,7 @@ $text: #ffffff;
     }
   }
 
-  // Variantes de color
+  /* Variantes de color */
   .btn-1 {
     background: linear-gradient(135deg, #0077b6, #0096c7);
   }
@@ -81,7 +79,6 @@ $text: #ffffff;
     background: linear-gradient(135deg, #f4a261, #f77f00);
   }
 
-  // Responsive tweaks
   @media (max-width: 600px) {
     .title {
       font-size: 1.6rem;
@@ -93,11 +90,7 @@ $text: #ffffff;
   }
 }
 
-$primary: #0a2540;
-$accent: rgba(126, 168, 152, 0.5);
-$bg-light: #f4f7fb;
-$text-dark: #1f2d3d;
-
+/* Información de interés */
 .info-links {
   padding: 60px 20px;
   background: linear-gradient(135deg, #f8fbff, #e6eef8);
@@ -107,11 +100,11 @@ $text-dark: #1f2d3d;
     margin: 0 auto;
   }
 
-  .subTitle {
+  .info-title {
     text-align: center;
     font-size: 2rem;
     margin-bottom: 35px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -127,7 +120,7 @@ $text-dark: #1f2d3d;
     padding: 18px 22px;
     border-radius: 12px;
     text-decoration: none;
-    color: $text-dark;
+    color: $body-ink;
     background: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(0, 0, 0, 0.05);
@@ -170,7 +163,7 @@ $text-dark: #1f2d3d;
   }
 
   @media (max-width: 600px) {
-    .subTitle {
+    .info-title {
       font-size: 1.6rem;
     }
 
@@ -181,10 +174,7 @@ $text-dark: #1f2d3d;
   }
 }
 
-$primary: #0a2540;
-$accent: #3a86ff;
-$text-dark: #1f2d3d;
-
+/* Noticias y proyectos */
 .news-projects {
   padding: 70px 20px;
   background: linear-gradient(135deg, #eef3f9, #dbe7f5);
@@ -198,7 +188,7 @@ $text-dark: #1f2d3d;
     text-align: center;
     font-size: 2rem;
     margin-bottom: 45px;
-    color: $primary;
+    color: $heading-ink;
     font-weight: 600;
   }
 
@@ -227,7 +217,7 @@ $text-dark: #1f2d3d;
       font-size: 1.1rem;
       font-weight: 600;
       padding: 18px 18px 10px;
-      color: $primary;
+      color: $heading-ink;
     }
 
     .card-image {
@@ -250,7 +240,7 @@ $text-dark: #1f2d3d;
     .card-text {
       font-size: 0.9rem;
       padding: 15px 18px 20px;
-      color: $text-dark;
+      color: $body-ink;
       line-height: 1.4;
       flex-grow: 1;
     }
@@ -261,7 +251,6 @@ $text-dark: #1f2d3d;
     }
   }
 
-  // Responsive
   @media (max-width: 768px) {
     .title {
       font-size: 1.6rem;
