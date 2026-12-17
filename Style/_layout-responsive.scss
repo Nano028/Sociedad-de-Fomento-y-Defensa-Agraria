@@ -186,6 +186,7 @@ html {
   margin-inline: auto;
   gap: 24px;
   padding: 28px clamp(12px, 3vw, 32px) 12px;
+  overflow: visible;
 }
 
 .footerContacto {
@@ -194,25 +195,34 @@ html {
 }
 
 .footerMapa {
-  display: grid;
-  place-items: center;
+  display: block;
+  position: relative;
   align-self: center;
   justify-self: center;
   min-width: 0;
   min-height: 0;
   width: 100%;
+  height: clamp(400px, 105vw, 460px);
+  margin: 0;
   padding: 0;
+  overflow: visible;
+  border-radius: 0;
 }
 
-.footerMapa iframe {
+.footerMapa > iframe {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 100%;
-  height: clamp(400px, 105vw, 460px);
+  height: 100%;
+  min-width: 0;
   min-height: 0;
-  margin: 0 auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 0;
 }
 
 @media (max-width: 991.98px) {
@@ -232,7 +242,7 @@ html {
     padding: 0 8px;
   }
 
-  .footerMapa iframe {
+  .footerMapa {
     height: 480px;
   }
 }
@@ -249,7 +259,7 @@ html {
     padding: 0;
   }
 
-  .footerMapa iframe {
+  .footerMapa {
     height: clamp(420px, 42vw, 500px);
   }
 }
